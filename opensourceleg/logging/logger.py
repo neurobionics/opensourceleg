@@ -179,7 +179,7 @@ class Logger(logging.Logger):
 
                 self._tracked_vars: dict[int, Callable[[], Any]] = {}
                 self._var_names: dict[int, str] = {}
-                self._buffer: deque = deque(maxlen=buffer_size)
+                self._buffer: deque[tuple[str, ...]] = deque(maxlen=buffer_size)
                 self._buffer_size: int = buffer_size
                 self._error_count: dict[int, int] = {}  # Track errors per variable
                 self._max_errors_before_untrack: int = 5  # Auto-untrack after this many errors
@@ -529,9 +529,9 @@ class Logger(logging.Logger):
                     if self._error_count[var_id] >= self._max_errors_before_untrack:
                         vars_to_untrack.append((var_id, var_name))
 
-            # Only add data if we have variables to track
             if data:
-                self._buffer.append(data)
+                # CPython can stop tracking tuples of strings during garbage collection.
+                self._buffer.append(tuple(data))
 
             # Untrack variables with too many errors
             for var_id, var_name in vars_to_untrack:

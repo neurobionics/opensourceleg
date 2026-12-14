@@ -307,9 +307,9 @@ def test_update(isolated_logger: Logger):
     isolated_logger.update()
 
     assert all([
-        isolated_logger._buffer[0] == ["18"],
-        isolated_logger._buffer[1] == ["18", "8"],
-        isolated_logger._buffer[2] == ["18", "8", "1", "2", "3"],
+        isolated_logger._buffer[0] == ("18",),
+        isolated_logger._buffer[1] == ("18", "8"),
+        isolated_logger._buffer[2] == ("18", "8", "1", "2", "3"),
         isolated_logger.get_tracked_variables()
         == [("first", 18), ("second", 8), ("third", 1), ("fourth", 2), ("fifth", 3)],
         len(isolated_logger._buffer) == 3,
@@ -320,13 +320,13 @@ def test_update(isolated_logger: Logger):
     isolated_logger.update()
     assert all([
         len(isolated_logger._buffer) == 4,
-        isolated_logger._buffer[3] == ["18", "8", "1", "2", "3", "1", "2"],
+        isolated_logger._buffer[3] == ("18", "8", "1", "2", "3", "1", "2"),
     ])
     test_class2.val1 = 88
     isolated_logger.update()
     assert all([
         len(isolated_logger._buffer) == 5,
-        isolated_logger._buffer[4] == ["18", "8", "1", "2", "3", "88", "2"],
+        isolated_logger._buffer[4] == ("18", "8", "1", "2", "3", "88", "2"),
     ])
 
 
