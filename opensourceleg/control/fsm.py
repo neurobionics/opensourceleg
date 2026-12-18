@@ -577,7 +577,8 @@ class StateMachine:
 
     def stop(self, *args: Any, **kwargs: Any) -> None:
         """
-        Stop the state machine.
+        Stop the state machine. The machine becomes inactive before the exit
+        callbacks run and stays inactive if a callback raises.
 
         Args:
             *args: Arguments to pass to the exit state
@@ -589,7 +590,9 @@ class StateMachine:
         if not self._current_state:
             raise ValueError("State machine isn't active.")
 
-        self._current_state.exit(*args, **kwargs)
+        state = self._current_state
+        self._current_state = None
+        state.exit(*args, **kwargs)
 
     def __enter__(self) -> "StateMachine":
         """
@@ -619,10 +622,12 @@ class StateMachine:
             ...     # Use the state machine
             ...     pass
         """
-        self.stop()
+        if self._current_state is not None:
+            self.stop()
 
     def __del__(self) -> None:
-        self.stop()
+        if self._current_state is not None:
+            self.stop()
 
     def __iter__(self) -> Iterator[State]:
         return iter(self._states)
